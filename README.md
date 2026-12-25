@@ -18,8 +18,13 @@ A negative D means that the contributions of a metric are mostly below the model
 | Path | Description |
 |---|---|
 | `notebook/DirectionAwareSHAP_experiments.ipynb` | Runs all experiments on the eighteen datasets and writes every table and figure |
-| `scripts/get_data.py` | Downloads the eighteen datasets from a public copy and checks the SHA-256 checksum of every file |
-| `requirements.txt` | Package versions used to test the notebook |
+| `notebook/DirectionAwareSHAP_Extra50.ipynb` | Repeats the experiment on all fifty usable datasets of the collection and examines class balance |
+| `notebook/DirectionAwareSHAP_Extra50_Details.ipynb` | Reads the saved results of the fifty datasets and writes detailed tables and the plots of each dataset |
+| `scripts/get_data.py` | Downloads the datasets from a public copy and checks the SHA-256 checksum of every file |
+| `scripts/supplement_statistics.py` | Computes further statistics of the supplement from the saved results |
+| `results/main` | Result tables of the eighteen main datasets; `T01_dataset_versions.csv` holds the checksums |
+| `results/extra50`, `results/extra50_details` | Result tables of the fifty datasets; `E01_datasets.csv` holds the checksums |
+| `requirements.txt` | Package versions of the runs reported in the article (Python 3.13, Google Colab) |
 | `LICENSE` | MIT licence |
 
 ## Experiments
@@ -45,6 +50,8 @@ Model: `RandomForestClassifier(n_estimators=300, class_weight="balanced")`, expl
 **Local computer.** Run `pip install -r requirements.txt jupyter`, place the folder `Dataset_xAI_Bug` beside the notebook (the command above does this), and run all cells.
 
 The results are written to `xai_outputs_Revision`. The folder name can be changed with `OUT_DIR` in the settings cell.
+
+**Fifty datasets.** Run the main notebook first. Then download all files with `python scripts/get_data.py --all notebook/Dataset_xAI_Bug_Usable50`, run `DirectionAwareSHAP_Extra50.ipynb` (several hours on Colab because of `prop-1` to `prop-5`; `RUN_LARGE = False` leaves them out), and then `DirectionAwareSHAP_Extra50_Details.ipynb`.
 
 scikit-learn is fixed to version 1.8.0. Version 1.9 changed how class weights are used in Random Forest, and the results differ from those of versions 1.6 to 1.8.
 
