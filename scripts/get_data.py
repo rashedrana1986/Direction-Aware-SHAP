@@ -1,7 +1,8 @@
-"""Download the eighteen datasets and check that every file is the exact expected version.
+"""Download the datasets and check that every file is the exact expected version.
 
 Source: https://github.com/klainfo/DefectData (MIT licence), folder inst/extdata/terapromise/ck, at a fixed commit.
-Usage:  python scripts/get_data.py [folder]        (default folder: Dataset_xAI_Bug)
+Usage:  python scripts/get_data.py [folder]          the eighteen main datasets (default folder: Dataset_xAI_Bug)
+        python scripts/get_data.py --all [folder]    all fifty datasets (default folder: Dataset_xAI_Bug_Usable50)
 """
 import hashlib
 import os
@@ -52,10 +53,46 @@ FILES = {
 }
 
 
-def main():
-    folder = sys.argv[1] if len(sys.argv) > 1 else "Dataset_xAI_Bug"
+# further files of the collection for the experiment on fifty datasets: SHA-256 of <name>.csv
+MORE = {
+    "ant-1.3": "640feb248b34c90819e1a1476fc2559be5d41d92a88a9762af1d7a1a0c4f90e6",
+    "ant-1.4": "64c846c47a521526cb67c6df52bf341e8189deee2ad4e7ba59d564ffadc3bb64",
+    "ant-1.5": "a2c92b75673da6c8d4cb2ad1678e3ed384a16e10be2e88b6c1d8299044208e1c",
+    "ant-1.6": "ab35b9972e1040be48bded956f28e648e0c50afd5876b518e07431dea54f1d6d",
+    "camel-1.2": "0ca75825d6c72d02750b577ee1905404fe49b32c5e7f457cb5d00b54b4a65f05",
+    "camel-1.4": "7ad753be3f225aed336b22a0a605b75833341fb131a07413779f0d0889f043e7",
+    "ivy-1.1": "9406722647bbb21d5e694f581963e8050a933a82625caf666826847b3f95737f",
+    "ivy-1.4": "4787e4b243b69f9a02fceb0dcfa2ddf2e1d641081505ba3b38cd4fe6d8addefb",
+    "jedit-4.0": "d5161500f6561a5ebabf27e5f21f3ae425fa91817220da10f18a32fcf9f93ff4",
+    "jedit-4.1": "e4da366fc2f25194a86ea4d3359daa0b6cd052d92b562f15f3dde07da267502a",
+    "jedit-4.3": "dcabd41507f6458257376c7fe67a8a97ff6b11e1c739c0b55c78e00c3926ccc0",
+    "log4j-1.0": "313b3c1703939633f439086b1431f48f57e5e11eb942e310db0c5e7d779cc6d8",
+    "log4j-1.2": "ddbfe29d4a95e9c15ebce76da5577dfcf5ecd27d180fd0936872673fd66bcf4d",
+    "lucene-2.2": "175077a6bfab17c9fa09b3e81b415cb21c12325bf175385f4ed26df1abce3935",
+    "lucene-2.4": "e2e24d1432e4a3c8a8b060a1cd2ae5e8c55475cbc3695e5e2d680eed7488c62d",
+    "poi-1.5": "542a04025c69a34939c55243b014dbaa1c4302e30a037ba299becf13fb94a41e",
+    "poi-2.5": "5670ef82a47dcdf24d2c566ae92830997e51e0aa120dfb4943a319eb5caf8172",
+    "poi-3.0": "ef54d99385374fb5999f13fb27e7afdacf1971b0a2b856966c390426e75807af",
+    "prop-1": "085f1614de0d00387c37d907d867aeb1d83efdb24869d7fa937a1ec9beb6adb1",
+    "prop-2": "e3436c0bf1d2fc850ad5d459288c38387c74a94cd904b18a08b07c312d384e94",
+    "prop-3": "d2dedb83e8526f021d58badb28bbb69a348d55d338fa4908ac7dc6011038ea72",
+    "prop-4": "5f16d5b3e64a8226fef9fb1702697606dce2f93437c96753526c3e61a3439f4c",
+    "prop-5": "44a19afcb2610ea166ccd9606b3b2430aeada9a74ba1ace6f8220548d47b5a39",
+    "synapse-1.1": "4407c2c103ff778ef1134d5a0a0450d0c73a90a3cd3cac4b7d17c3021033b82a",
+    "tomcat": "af2f05d5917e587d88bb06eb45a652b2a34edfa712f69bd5a757190e164d39c4",
+    "velocity-1.4": "4677ac99fd891ce82ccf60a62ae9567d4ac1f624d613a03326f68530b3588035",
+    "velocity-1.5": "6059aa58b77b7b84a8a90f520d43dd88721076e78be26fdd2889c1d49911207d",
+    "xalan-2.5": "9be7c28e75c59bbcb46f2729dd50b10dce9e8f790dce819b3b70da614d5cf27b",
+    "xalan-2.6": "80a68d57db0552b9d1e26e1dc86c1405de418438c62447d21803d9edf43c1dcd",
+    "xalan-2.7": "0c0512c775db231aaf0c460e57e994ef977ed547ec4b0953f38e6abd6568e6eb",
+    "xerces-1.4": "1e1284418b6e3dac5a56c7379c7e7a54d53e9137c1474020a392462c07bf8c0b",
+    "xerces-init": "6d1102858db0bd0ac64672c8413326d3e0fabafa1fe957a1e81761c6b4195600",
+}
+
+
+def download(folder, files):
     os.makedirs(folder, exist_ok=True)
-    for name, (source, expected) in FILES.items():
+    for name, (source, expected) in files.items():
         with urllib.request.urlopen(BASE + source, timeout=60) as reply:
             content = reply.read()
         found = hashlib.sha256(content).hexdigest()
@@ -64,7 +101,17 @@ def main():
         with open(os.path.join(folder, name), "wb") as fh:
             fh.write(content)
         print(f"{name:20s} OK")
-    print(f"{len(FILES)} files saved in {folder}")
+    print(f"{len(files)} files saved in {folder}")
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--all"]
+    if "--all" in sys.argv[1:]:          # the fifty files keep the names of the collection
+        files = {source: (source, sha) for source, sha in FILES.values()}
+        files.update({f"{name}.csv": (f"{name}.csv", sha) for name, sha in MORE.items()})
+        download(args[0] if args else "Dataset_xAI_Bug_Usable50", dict(sorted(files.items())))
+    else:
+        download(args[0] if args else "Dataset_xAI_Bug", FILES)
 
 
 if __name__ == "__main__":
