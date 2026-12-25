@@ -1,0 +1,3 @@
+Group,Datasets,Datasets_with_positive_mean_D,Lowest_mean_D,Highest_mean_D,Positive-dominant,Mixed,Negative-dominant
+At most half buggy,39,0,-0.9560409515187548,-0.04095435734078173,1,26,363
+More than half buggy,11,11,0.17640766779139005,0.9434920094904028,107,3,0
