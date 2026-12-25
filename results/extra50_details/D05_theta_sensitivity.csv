@@ -1,0 +1,19 @@
+Group,Theta,Labels,Positive-dominant,Mixed,Negative-dominant,Changed_from_0.10,Seed_agreement
+main,0.05,180,0,0,180,5,0.9927777777777778
+main,0.1,180,0,5,175,0,0.9833333333333333
+main,0.15,180,0,11,169,6,0.9877777777777778
+main,0.2,180,0,12,168,7,0.9972222222222222
+main,0.25,180,0,12,168,7,0.9933333333333333
+main,0.3,180,0,19,161,14,0.9744444444444444
+not used in the main experiment,0.05,320,111,10,199,14,0.984375
+not used in the main experiment,0.1,320,108,24,188,0,0.9759375
+not used in the main experiment,0.15,320,100,38,182,14,0.9740625
+not used in the main experiment,0.2,320,84,55,181,31,0.98
+not used in the main experiment,0.25,320,73,66,181,42,0.985
+not used in the main experiment,0.3,320,60,79,181,55,0.98125
+all,0.05,500,111,10,379,19,0.9874
+all,0.1,500,108,29,363,0,0.9786
+all,0.15,500,100,49,351,20,0.979
+all,0.2,500,84,67,349,38,0.9862
+all,0.25,500,73,78,349,49,0.988
+all,0.3,500,60,98,342,69,0.9788
