@@ -1,0 +1,3 @@
+Group,Values,Median_SD_of_D,P95_SD_of_D,Share_with_SD_below_theta
+Top ten metrics of all datasets,180,0.021682291131598242,0.04767309025793257,1.0
+Top ten metrics with |D| < 0.30,19,0.03261765742746808,0.052598320097925755,1.0
